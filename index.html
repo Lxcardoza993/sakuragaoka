@@ -166,7 +166,7 @@
       padding: 5px 10px;
       border-radius: 8px;
       cursor: pointer;
-      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+      transition: transform 0.08s ease;
       white-space: nowrap;
       line-height: 1.25;
     }
@@ -2890,7 +2890,7 @@
     var bgTrunkMat = SAKURA.makeStdMat('bg_tree_trunk', { color: 0x5d4c42, roughness: 0.95 });
     var bgLeafGreen = SAKURA.makeStdMat('bg_tree_green', { color: 0x5f9658, roughness: 0.92 });
     var bgLeafDark = SAKURA.makeStdMat('bg_tree_dark', { color: 0x45744a, roughness: 0.92 });
-    var bgLeafSakura = SAKURA.makeStdMat('bg_tree_sakura', { color: 0xf4cbd8, roughness: 0.9 });
+    var bgLeafSpring = SAKURA.makeStdMat('bg_tree_spring', { color: 0x72a862, roughness: 0.92 });
 
     // 22 Far-bank houses (2 staggered rows along z = -109 and z = -124)
     var farRow1X = [-108, -90, -72, -55, -39, -22, -6, 11, 27, 45, 63, 81, 100];
@@ -2927,12 +2927,12 @@
       );
     }
 
-    // Distant trees dotting the far river bank
+    // Distant trees dotting the far river bank (natural spring greens so real sakura stay unmistakable)
     for (var dt = 0; dt < 34; dt++) {
       var tx = -125 + dt * 7.6 + (rng() - 0.5) * 3.5;
       var tz = -104.5 - rng() * 28.0;
       var ts = 0.85 + rng() * 0.85;
-      var lm = rng() > 0.78 ? bgLeafSakura : rng() > 0.45 ? bgLeafGreen : bgLeafDark;
+      var lm = rng() > 0.68 ? bgLeafSpring : rng() > 0.35 ? bgLeafGreen : bgLeafDark;
       buildDistantTree(tx, 2.0, tz, ts, bgTrunkMat, lm, dt % 3 === 0 ? 'med' : 'all');
     }
 
@@ -2970,13 +2970,15 @@
         bi % 3 === 0 ? 'med' : 'all'
       );
       if (bi % 2 === 0) {
+        // Keep trees clear of the immediate Sakura Plaza west perimeter sightline
+        var sideSign = bx < -40 && bz > -16 && bz < 14 ? -1 : rng() > 0.5 ? 1 : -1;
         buildDistantTree(
-          bx + (rng() > 0.5 ? bsx * 0.72 : -bsx * 0.72),
+          bx + sideSign * bsx * 0.78,
           0,
           bz + (rng() - 0.5) * 4.0,
-          0.95 + rng() * 0.65,
+          0.92 + rng() * 0.58,
           bgTrunkMat,
-          rng() > 0.75 ? bgLeafSakura : bgLeafGreen,
+          rng() > 0.55 ? bgLeafGreen : rng() > 0.25 ? bgLeafDark : bgLeafSpring,
           'med'
         );
       }
@@ -12039,7 +12041,7 @@
       splitY: 1.92,
       mainLimbs: 5,
       scale: 1.18,
-      targetCards: 5000,
+      targetCards: 5600,
       leanX: 0.03,
       leanZ: 0.02,
       minClearY: 2.55,
@@ -12345,15 +12347,15 @@
         true
       );
 
-      // Tucked upper-mid filler clump candidate (will be pulled inward & lifted inside canopy heart)
+      // Tucked upper-mid filler clump candidate (compact so it never peeks through branch forks!)
       rawClumpCandidates.push({
-        pos: end1.clone().add(new THREE.Vector3(0, 1.05 * sc, 0)),
-        sx: (spec.isHero ? 1.35 : 0.78) * sc * (0.86 + rng() * 0.24),
-        sy: (spec.isHero ? 0.80 : 0.48) * sc * (0.86 + rng() * 0.24),
-        sz: (spec.isHero ? 1.35 : 0.78) * sc * (0.86 + rng() * 0.24),
+        pos: end1.clone().add(new THREE.Vector3(0, 1.15 * sc, 0)),
+        sx: (spec.isHero ? 0.92 : 0.62) * sc * (0.86 + rng() * 0.22),
+        sy: (spec.isHero ? 0.54 : 0.38) * sc * (0.86 + rng() * 0.22),
+        sz: (spec.isHero ? 0.92 : 0.62) * sc * (0.86 + rng() * 0.22),
         rotY: rng() * Math.PI * 2,
-        rotX: (rng() - 0.5) * 0.22,
-        rotZ: (rng() - 0.5) * 0.22,
+        rotX: (rng() - 0.5) * 0.20,
+        rotZ: (rng() - 0.5) * 0.20,
         variant: Math.floor(rng() * 3)
       });
 
@@ -12405,16 +12407,16 @@
           { vOffset: vAfterL1 }
         );
 
-        // Keep only upper/crown-apex inner filler clumps so nothing ever protrudes below branches!
+        // Keep only compact upper/crown-apex inner filler clumps deeply buried in petals!
         if (isCrownApex || (spec.isHero && b === 0)) {
           rawClumpCandidates.push({
-            pos: end2.clone().add(new THREE.Vector3(0, 0.55 * sc, 0)),
-            sx: (spec.isHero ? 1.15 : 0.68) * sc * (0.86 + rng() * 0.24),
-            sy: (spec.isHero ? 0.68 : 0.44) * sc * (0.86 + rng() * 0.24),
-            sz: (spec.isHero ? 1.15 : 0.68) * sc * (0.86 + rng() * 0.24),
+            pos: end2.clone().add(new THREE.Vector3(0, 0.62 * sc, 0)),
+            sx: (spec.isHero ? 0.80 : 0.54) * sc * (0.86 + rng() * 0.22),
+            sy: (spec.isHero ? 0.48 : 0.34) * sc * (0.86 + rng() * 0.22),
+            sz: (spec.isHero ? 0.80 : 0.54) * sc * (0.86 + rng() * 0.22),
             rotY: rng() * Math.PI * 2,
-            rotX: (rng() - 0.5) * 0.24,
-            rotZ: (rng() - 0.5) * 0.24,
+            rotX: (rng() - 0.5) * 0.22,
+            rotZ: (rng() - 0.5) * 0.22,
             variant: Math.floor(rng() * 3)
           });
         }
@@ -12520,39 +12522,73 @@
       }
 
       var canopyH = Math.max(1.5, treeBounds.maxY - treeBounds.minY);
-      var minSafeClumpY = treeBounds.minY + canopyH * 0.44;
-      var maxSafeClumpR = treeBounds.maxR * 0.54;
-      var coreCenterY = lerp(treeBounds.cy, treeBounds.maxY, 0.36);
+      var minSafeClumpY = treeBounds.minY + canopyH * 0.52;
+      var maxSafeClumpR = treeBounds.maxR * 0.46;
+      var coreCenterY = lerp(treeBounds.cy, treeBounds.maxY, 0.44);
 
-      // Pull every candidate clump inward & upward so ZERO clump pokes below or outside petals!
+      // Pull every candidate clump inward & upward, AND wrap its underside/shell in dense
+      // 5-petal blossom anchors so NO smooth filler sphere is ever exposed through branch forks!
       for (var ci = 0; ci < rawClumpCandidates.length; ci++) {
         var rc = rawClumpCandidates[ci];
-        var cdx = (rc.pos.x - treeBounds.cx) * 0.62;
-        var cdz = (rc.pos.z - treeBounds.cz) * 0.62;
+        var cdx = (rc.pos.x - treeBounds.cx) * 0.56;
+        var cdz = (rc.pos.z - treeBounds.cz) * 0.56;
         var cr = Math.hypot(cdx, cdz);
         if (cr > maxSafeClumpR && cr > 0.001) {
           var shrink = maxSafeClumpR / cr;
           cdx *= shrink;
           cdz *= shrink;
         }
-        var cy = Math.max(minSafeClumpY + rc.sy * 0.55, lerp(rc.pos.y, coreCenterY, 0.38));
-        cy = Math.min(cy, treeBounds.maxY - rc.sy * 0.75);
+        var cy = Math.max(minSafeClumpY + rc.sy * 0.65, lerp(rc.pos.y, coreCenterY, 0.45));
+        cy = Math.min(cy, treeBounds.maxY - rc.sy * 0.85);
         rc.pos.set(treeBounds.cx + cdx, cy, treeBounds.cz + cdz);
         enforceClearance(rc.pos, spec);
         fillerRecords.push(rc);
+
+        // Wrap underside & side of each filler clump with layered 5-petal blossom cards
+        var wrapDir = new THREE.Vector3(cdx, -0.35, cdz);
+        if (wrapDir.lengthSq() < 1e-4) wrapDir.set(0, -1, 0);
+        pushAnchor(
+          new THREE.Vector3(rc.pos.x, rc.pos.y - rc.sy * 0.55, rc.pos.z),
+          wrapDir,
+          spec.isHero ? 1.85 : 1.05,
+          false,
+          false,
+          false,
+          true
+        );
       }
 
-      // Single soft central crown core cushion tucked high inside umbrella dome
+      // Compact central crown core cushion tucked high inside umbrella dome
+      var domePos = new THREE.Vector3(treeBounds.cx, lerp(treeBounds.cy, treeBounds.maxY, 0.54), treeBounds.cz);
       fillerRecords.push({
-        pos: new THREE.Vector3(treeBounds.cx, lerp(treeBounds.cy, treeBounds.maxY, 0.48), treeBounds.cz),
-        sx: (spec.isHero ? 1.65 : 0.96) * sc,
-        sy: (spec.isHero ? 0.92 : 0.56) * sc,
-        sz: (spec.isHero ? 1.65 : 0.96) * sc,
+        pos: domePos,
+        sx: (spec.isHero ? 1.12 : 0.72) * sc,
+        sy: (spec.isHero ? 0.62 : 0.42) * sc,
+        sz: (spec.isHero ? 1.12 : 0.72) * sc,
         rotY: rng() * Math.PI * 2,
         rotX: 0,
         rotZ: 0,
         variant: Math.floor(rng() * 3)
       });
+
+      // Hero Tree central-inner fork blossom veil (~450+ cards directly above the 5 main limbs!)
+      // Ensures looking straight up into the Hero Tree fork shows ONLY lush 5-petal blossoms & bark!
+      if (spec.isHero) {
+        for (var hf = 0; hf < 16; hf++) {
+          var hAng = (hf / 16) * Math.PI * 2 + (rng() - 0.5) * 0.25;
+          var hRad = hf < 5 ? lerp(0.3, 1.35, rng()) : lerp(1.35, 3.35, rng());
+          var hY = lerp(5.1, 7.6, rng());
+          pushAnchor(
+            new THREE.Vector3(treeBounds.cx + Math.cos(hAng) * hRad, hY, treeBounds.cz + Math.sin(hAng) * hRad),
+            new THREE.Vector3(Math.cos(hAng) * 0.4, -0.8, Math.sin(hAng) * 0.4),
+            1.65,
+            false,
+            false,
+            false,
+            true
+          );
+        }
+      }
     }
 
     blossomAnchors.push({
@@ -13752,16 +13788,16 @@
     var s = size / 256;
     ctx.scale(s, s);
 
-    // Soft warm anime peach face base backing (prevents cool tree shadow from muddying skin!)
-    var skinBase = style.female ? 'rgba(255,233,218,0.92)' : 'rgba(248,219,198,0.92)';
-    var skinMid = style.female ? 'rgba(255,228,210,0.68)' : 'rgba(244,212,188,0.68)';
-    var fGrad = ctx.createRadialGradient(128, 132, 24, 128, 134, 118);
+    // Soft warm peach face base backing blended naturally with shaded cel-lit neck/head skin
+    var skinBase = style.female ? 'rgba(242,207,188,0.74)' : 'rgba(232,194,172,0.74)';
+    var skinMid = style.female ? 'rgba(242,207,188,0.44)' : 'rgba(232,194,172,0.44)';
+    var fGrad = ctx.createRadialGradient(128, 132, 22, 128, 134, 114);
     fGrad.addColorStop(0.0, skinBase);
-    fGrad.addColorStop(0.68, skinMid);
-    fGrad.addColorStop(1.0, 'rgba(255,228,210,0)');
+    fGrad.addColorStop(0.65, skinMid);
+    fGrad.addColorStop(1.0, 'rgba(242,207,188,0)');
     ctx.fillStyle = fGrad;
     ctx.beginPath();
-    ctx.ellipse(128, 134, 118, 114, 0, 0, Math.PI * 2);
+    ctx.ellipse(128, 134, 114, 110, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Subtle cheek blush ovals
@@ -16021,9 +16057,9 @@
     var faceOpenMat = SAKURA.makeCelMat('life_cel_face_open', {
       color: 0xffffff,
       map: faceAtlases.openTex,
-      emissive: 0xfff4ee,
+      emissive: 0xffe4d2,
       emissiveMap: faceAtlases.openTex,
-      emissiveIntensity: 0.34,
+      emissiveIntensity: 0.12,
       transparent: true,
       depthWrite: false,
       polygonOffset: true,
@@ -16035,9 +16071,9 @@
     var faceClosedMat = SAKURA.makeCelMat('life_cel_face_closed', {
       color: 0xffffff,
       map: faceAtlases.closedTex,
-      emissive: 0xfff4ee,
+      emissive: 0xffe4d2,
       emissiveMap: faceAtlases.closedTex,
-      emissiveIntensity: 0.34,
+      emissiveIntensity: 0.12,
       transparent: true,
       depthWrite: false,
       polygonOffset: true,
@@ -16049,17 +16085,17 @@
     if (SAKURA.lighting && SAKURA.lighting.registerEmissive) {
       SAKURA.lighting.registerEmissive(faceOpenMat, {
         type: 'anime_face',
-        dayIntensity: 0.34,
-        duskIntensity: 0.24,
-        nightIntensity: 0.12,
-        emissiveColor: 0xfff4ee
+        dayIntensity: 0.12,
+        duskIntensity: 0.10,
+        nightIntensity: 0.08,
+        emissiveColor: 0xffe4d2
       });
       SAKURA.lighting.registerEmissive(faceClosedMat, {
         type: 'anime_face',
-        dayIntensity: 0.34,
-        duskIntensity: 0.24,
-        nightIntensity: 0.12,
-        emissiveColor: 0xfff4ee
+        dayIntensity: 0.12,
+        duskIntensity: 0.10,
+        nightIntensity: 0.08,
+        emissiveColor: 0xffe4d2
       });
     }
 
@@ -17761,13 +17797,27 @@
   }
 
   function syncTeleportHud(tpKey) {
-    var btns = document.querySelectorAll('[data-teleport], [data-tp], [data-key]');
-    for (var i = 0; i < btns.length; i++) {
+    var btns = document.querySelectorAll('[data-teleport], [data-tp]');
+    if (!btns || btns.length === 0) return;
+    var i;
+    for (i = 0; i < btns.length; i++) {
+      btns[i].style.transition = 'none';
+    }
+    for (i = 0; i < btns.length; i++) {
       var b = btns[i];
-      var val = b.getAttribute('data-teleport') || b.getAttribute('data-tp') || b.getAttribute('data-key');
+      var val = b.getAttribute('data-teleport') || b.getAttribute('data-tp');
       if (val !== null) {
-        b.classList.toggle('active', String(val) === String(tpKey));
+        var isActive = String(val) === String(tpKey);
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-current', isActive ? 'true' : 'false');
       }
+    }
+    // Commit computed background/border immediately so frame-0 screenshots never catch a stale 0.16s fade
+    if (btns[0] && btns[0].offsetWidth !== undefined) {
+      void btns[0].offsetWidth;
+    }
+    for (i = 0; i < btns.length; i++) {
+      btns[i].style.transition = '';
     }
   }
 
